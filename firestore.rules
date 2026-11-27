@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Nur angemeldete (anonyme) Nutzer, und nur mit langem Lager-Code im Pfad.
+    // Wer den Code nicht kennt, kann den Bestand weder lesen noch ändern.
+    // "spools" = die Spulen, "codes" = die gescannten Barcodes, die sich die App merkt.
+    match /lager/{code}/{sammlung}/{eintrag} {
+      allow read, write: if request.auth != null
+                         && code.size() >= 12
+                         && (sammlung == 'spools' || sammlung == 'codes');
+    }
+  }
+}
